@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阅读训练 · 考研英语二备考站</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+/* Tab内文章布局 */
+.passage-tab { display: none; }
+.passage-tab.active { display: block; }
+.reading-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 20px; }
+.reading-tab-btn {
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: .88rem;
+  font-weight: 500;
+  transition: all .15s;
+}
+.reading-tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+.reading-tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+/* 新题型匹配 */
+.match-option {
+  display: inline-block;
+  padding: 6px 14px;
+  margin: 3px;
+  background: #f1f5f9;
+  border-radius: 20px;
+  font-size: .85rem;
+  cursor: pointer;
+  transition: all .15s;
+  user-select: none;
+}
+.match-option:hover { background: #e0e7ff; }
+.match-option.selected { background: var(--primary); color: white; }
+.match-option.used { background: #cbd5e1; color: #94a3b8; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand"><span>📘</span> 英二备考站</a>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="reading.html" class="active">📖 阅读训练</a></li>
+      <li><a href="writing.html">✍️ 写作模板</a></li>
+      <li><a href="resources.html">🔗 外部资源</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- 题型速览 -->
+  <h2 class="section-title">📊 英语二阅读·五大题型</h2>
+  <div class="grid-3" style="margin-bottom:24px">
+    <div class="card" style="border-left:4px solid #ef4444">
+      <h4>① 细节题 (Detail)</h4>
+      <p style="font-size:.85rem;color:var(--text-muted)">占比最大（~50%），定位原文关键信息，注意同义替换</p>
+      <p style="font-size:.8rem;color:#ef4444;margin-top:4px">关键词：according to / because / due to</p>
+    </div>
+    <div class="card" style="border-left:4px solid #f59e0b">
+      <h4>② 推理题 (Inference)</h4>
+      <p style="font-size:.85rem;color:var(--text-muted)">根据原文信息推断，不选原文原句，不选过度推理</p>
+      <p style="font-size:.8rem;color:#f59e0b;margin-top:4px">关键词：infer / imply / suggest / learn</p>
+    </div>
+    <div class="card" style="border-left:4px solid #10b981">
+      <h4>③ 主旨题 (Main Idea)</h4>
+      <p style="font-size:.85rem;color:var(--text-muted)">文章大意或最佳标题，关注首尾段+各段首句</p>
+      <p style="font-size:.8rem;color:#10b981;margin-top:4px">关键词：main idea / subject / title</p>
+    </div>
+    <div class="card" style="border-left:4px solid #6366f1">
+      <h4>④ 词义题 (Vocabulary)</h4>
+      <p style="font-size:.85rem;color:var(--text-muted)">推测划线词含义，结合上下文逻辑判断</p>
+      <p style="font-size:.8rem;color:#6366f1;margin-top:4px">关键词：closest in meaning / refers to</p>
+    </div>
+    <div class="card" style="border-left:4px solid #ec4899">
+      <h4>⑤ 态度题 (Attitude)</h4>
+      <p style="font-size:.85rem;color:var(--text-muted)">判断作者态度，注意形容词/副词的情感色彩</p>
+      <p style="font-size:.8rem;color:#ec4899;margin-top:4px">关键词：attitude / tone / feel / view</p>
+    </div>
+  </div>
+
+  <!-- 计时器+控制栏 -->
+  <div class="timer-bar">
+    <span>⏱️ 计时器</span>
+    <span class="timer-display" id="timer-display">70:00</span>
+    <span style="color:var(--text-muted);font-size:.85rem">| 建议4篇阅读+1篇新题型共70分钟</span>
+    <span style="margin-left:12px;font-size:.82rem;color:var(--text-muted)" id="passage-label">当前：Text 1</span>
+    <button class="btn btn-primary" style="margin-left:auto" id="check-answers" data-key="[2,3,1,3,4]">✅ 提交答案</button>
+  </div>
+
+  <!-- ============ 篇章Tab切换 ============ -->
+  <div class="reading-tabs">
+    <button class="reading-tab-btn active" data-tab="text1">📖 Text 1 · 人工智能与劳动力市场</button>
+    <button class="reading-tab-btn" data-tab="text2">📖 Text 2 · 远程办公的兴起</button>
+    <button class="reading-tab-btn" data-tab="text3">📖 Text 3 · 碳中和之路</button>
+    <button class="reading-tab-btn" data-tab="text4">📋 新题型 · 信息匹配</button>
+  </div>
+
+  <!-- ================================================================
+       TEXT 1
+       ================================================================ -->
+  <div class="passage-tab active" data-tab="text1">
+  <div class="grid-2" style="margin-bottom:24px">
+    <div>
+      <h4 style="margin-bottom:8px;color:var(--text-muted)">📄 阅读文章</h4>
+      <div class="passage-box">
+<p>For much of the past decade, the prevailing narrative around artificial intelligence has been one of both utopian promise and dystopian fear. Nowhere has this tension been more pronounced than in discussions about the future of work. Will AI, as some have warned, trigger mass unemployment on a scale not seen since the Industrial Revolution? Or will it, as others contend, primarily reshape existing jobs rather than eliminate them outright?</p>
+
+<p>A growing body of <span class="word-highlight" onclick="addToWordBook('empirical','经验主义的；实证的')">empirical</span> research suggests that the reality is far more nuanced than either extreme position allows. A comprehensive study published by the OECD in 2023 analyzed labor markets across 21 advanced economies and found that while certain sectors—particularly manufacturing and routine administrative work—have experienced measurable job displacement, the aggregate employment effects have been modest. Crucially, the study identified a countervailing trend: AI adoption was associated with the creation of new roles in data analysis, system maintenance, and what researchers termed "hybrid jobs" that combine technical proficiency with domain-specific expertise.</p>
+
+<p>The <span class="word-highlight" onclick="addToWordBook('disparity','差异；不平等')">disparity</span> across educational levels, however, is stark. Workers with tertiary education have, on balance, benefited from AI-driven productivity gains, while those with only secondary schooling have borne the brunt of automation's disruptive effects. This pattern has led some economists to characterize AI not as a universal job killer but as a powerful engine of <span class="word-highlight" onclick="addToWordBook('polarization','两极分化')">polarization</span>—widening the gap between high-skill, high-wage workers and everyone else.</p>
+
+<p>Policymakers face a <span class="word-highlight" onclick="addToWordBook('formidable','可怕的；难以克服的')">formidable</span> challenge. The traditional policy toolkit—unemployment benefits, retraining programs, wage subsidies—was designed for a world of cyclical downturns and gradual structural change, not for the pace and scale of disruption that AI may <span class="word-highlight" onclick="addToWordBook('unleash','释放；发动')">unleash</span>. A forward-looking approach, the OECD report argues, must include not only expanded social safety nets but also substantial public investment in lifelong learning infrastructure and, controversially, a reexamination of how work itself is valued and compensated in an increasingly automated economy.</p>
+
+<p>For all the attention devoted to AI's potential to displace workers, the most significant near-term impact may lie elsewhere: in the quality and nature of the work that remains. Surveys conducted across multiple industries indicate that workers who have seen AI tools integrated into their daily routines report higher levels of stress and a perceived loss of autonomy, even when their employment status has not changed. As one researcher noted, "The question is not simply whether people will have jobs, but whether those jobs will be worth having."</p>
+      </div>
+    </div>
+    <div>
+      <h4 style="margin-bottom:8px;color:var(--text-muted)">❓ 阅读理解（5题，每题2分）</h4>
+
+      <div class="question-block" id="t1-q-block-1">
+        <span class="q-num">1</span><span class="q-stem">According to Paragraph 2, the OECD study found that ______.</span>
+        <label><input type="radio" name="t1-q1" value="1"> A. AI has caused catastrophic job losses across all sectors</label>
+        <label><input type="radio" name="t1-q1" value="2"> B. job displacement has been significant in manufacturing and routine administrative work</label>
+        <label><input type="radio" name="t1-q1" value="3"> C. the net effect of AI on employment has been overwhelmingly negative</label>
+        <label><input type="radio" name="t1-q1" value="4"> D. new job creation has fully offset all job losses caused by automation</label>
+        <div class="explanation" id="t1-exp-1"><span class="correct">✅ B</span> — 根据"while certain sectors—particularly manufacturing and routine administrative work—have experienced measurable job displacement, the aggregate employment effects have been modest"。</div>
+      </div>
+
+      <div class="question-block" id="t1-q-block-2">
+        <span class="q-num">2</span><span class="q-stem">The word "stark" (Paragraph 3) is closest in meaning to ______.</span>
+        <label><input type="radio" name="t1-q2" value="1"> A. invisible</label>
+        <label><input type="radio" name="t1-q2" value="2"> B. predictable</label>
+        <label><input type="radio" name="t1-q2" value="3"> C. striking</label>
+        <label><input type="radio" name="t1-q2" value="4"> D. negligible</label>
+        <div class="explanation" id="t1-exp-2"><span class="correct">✅ C</span> — "stark"意为"明显的"，"striking"（显著的）最接近。</div>
+      </div>
+
+      <div class="question-block" id="t1-q-block-3">
+        <span class="q-num">3</span><span class="q-stem">It can be inferred from Paragraph 3 that ______.</span>
+        <label><input type="radio" name="t1-q3" value="1"> A. AI has widened the economic inequality between different groups of workers</label>
+        <label><input type="radio" name="t1-q3" value="2"> B. workers without college degrees are immune to automation</label>
+        <label><input type="radio" name="t1-q3" value="3"> C. polarization is an inevitable consequence of technological progress</label>
+        <label><input type="radio" name="t1-q3" value="4"> D. high-skill workers have been unaffected by AI adoption</label>
+        <div class="explanation" id="t1-exp-3"><span class="correct">✅ A</span> — 第三段说AI是"a powerful engine of polarization—widening the gap between high-skill, high-wage workers and everyone else"。</div>
+      </div>
+
+      <div class="question-block" id="t1-q-block-4">
+        <span class="q-num">4</span><span class="q-stem">According to Paragraph 4, the traditional policy toolkit is inadequate because ______.</span>
+        <label><input type="radio" name="t1-q4" value="1"> A. it focuses exclusively on unemployment benefits</label>
+        <label><input type="radio" name="t1-q4" value="2"> B. it has been completely abandoned by most governments</label>
+        <label><input type="radio" name="t1-q4" value="3"> C. it was designed for slower and more predictable economic changes</label>
+        <label><input type="radio" name="t1-q4" value="4"> D. it places too much emphasis on lifelong learning</label>
+        <div class="explanation" id="t1-exp-4"><span class="correct">✅ C</span> — 原文说传统工具"was designed for...gradual structural change, not for the pace and scale of disruption that AI may unleash"。</div>
+      </div>
+
+      <div class="question-block" id="t1-q-block-5">
+        <span class="q-num">5</span><span class="q-stem">The author's attitude toward AI's impact on the quality of work can be described as ______.</span>
+        <label><input type="radio" name="t1-q5" value="1"> A. enthusiastic</label>
+        <label><input type="radio" name="t1-q5" value="2"> B. indifferent</label>
+        <label><input type="radio" name="t1-q5" value="3"> C. skeptical</label>
+        <label><input type="radio" name="t1-q5" value="4"> D. concerned</label>
+        <div class="explanation" id="t1-exp-5"><span class="correct">✅ D</span> — 最后一段问的不只是"有没有工作"而是"工作是否值得做"，表达作者深切的担忧（concerned）。</div>
+      </div>
+    </div>
+  </div>
+  </div><!-- /text1 -->
+
+  <!-- ================================================================
+       TEXT 2
+       ================================================================ -->
+  <div class="passage-tab" data-tab="text2">
+  <div class="grid-2" style="margin-bottom:24px">
+    <div>
+      <h4 style="margin-bottom:8px;color:var(--text-muted)">📄 阅读文章</h4>
+      <div class="passage-box">
+<p>When the COVID-19 pandemic forced millions of workers to abandon their offices in early 2020, many economists and business leaders <span class="word-highlight" onclick="addToWordBook('characterize','描述…的特征；将…定性为')">characterized</span> the shift to remote work as a temporary <span class="word-highlight" onclick="addToWordBook('expedient','权宜之计 (n.); 权宜的 (adj.)')">expedient</span>—a short-term disruption that would reverse once the public health crisis abated. Three years later, that prediction has been proven decisively wrong.</p>
+
+<p>Remote work, it turns out, has become deeply <span class="word-highlight" onclick="addToWordBook('entrenched','根深蒂固的；牢固确立的')">entrenched</span> in the fabric of modern employment. According to a 2023 survey conducted by the McKinsey Global Institute, approximately 35% of all work activities in advanced economies can now be performed remotely on a permanent basis, and hybrid arrangements—in which employees split their time between home and office—have become the dominant model in knowledge-intensive industries. This represents not merely a change of venue but a fundamental restructuring of how, when, and where work gets done.</p>
+
+<p>The <span class="word-highlight" onclick="addToWordBook('repercussion','反响；后果（常用复数）')">repercussions</span> of this transformation have been unevenly distributed. On one hand, workers with childcare responsibilities—disproportionately women—have reported higher job satisfaction and improved work-life balance. On the other, the blurring of boundaries between professional and personal life has led to what researchers call "work-life <span class="word-highlight" onclick="addToWordBook('integration','整合；融合')">integration</span>"—a state in which the traditional 9-to-5 schedule has given way to a more diffuse and often more exhausting pattern of constant availability.</p>
+
+<p>For employers, the calculus is equally complex. While many companies have reported productivity gains and reduced real estate costs, others have <span class="word-highlight" onclick="addToWordBook('grapple','搏斗；努力应对')">grappled</span> with challenges in maintaining corporate culture, fostering innovation, and ensuring equitable career advancement for remote employees. The latter concern is particularly acute: a growing body of evidence suggests that proximity bias—the tendency to favor workers who are physically present—may disadvantage remote employees in promotion decisions, potentially creating a two-tier workforce.</p>
+
+<p>Looking ahead, the trajectory seems clear: remote and hybrid work are here to stay, but the precise contours of the post-pandemic workplace remain very much a work in progress. The companies that will thrive, experts suggest, are those that approach the challenge not as a logistical problem to be solved but as an opportunity to reimagine the very nature of employment itself.</p>
+      </div>
+    </div>
+    <div>
+      <h4 style="margin-bottom:8px;color:var(--text-muted)">❓ 阅读理解（5题，每题2分）</h4>
+
+      <div class="question-block" id="t2-q-block-1">
+        <span class="q-num">1</span><span class="q-stem">According to Paragraph 1, the initial view of remote work was that it would be ______.</span>
+        <label><input type="radio" name="t2-q1" value="1"> A. a permanent transformation of the workplace</label>
+        <label><input type="radio" name="t2-q1" value="2"> B. a temporary measure that would not last</label>
+        <label><input type="radio" name="t2-q1" value="3"> C. an irreversible shift in employment patterns</label>
+        <label><input type="radio" name="t2-q1" value="4"> D. a welcome change for most employers</label>
+        <div class="explanation" id="t2-exp-1"><span class="correct">✅ B</span> — 第一段说远程办公被视为"a temporary expedient—a short-term disruption that would reverse"，即暂时的权宜之计。</div>
+      </div>
+
+      <div class="question-block" id="t2-q-block-2">
+        <span class="q-num">2</span><span class="q-stem">The word "entrenched" (Paragraph 2) is closest in meaning to ______.</span>
+        <label><input type="radio" name="t2-q2" value="1"> A. weakened</label>
+        <label><input type="radio" name="t2-q2" value="2"> B. eliminated</label>
+        <label><input type="radio" name="t2-q2" value="3"> C. firmly established</label>
+        <label><input type="radio" name="t2-q2" value="4"> D. partially accepted</label>
+        <div class="explanation" id="t2-exp-2"><span class="correct">✅ C</span> — "entrenched"意为"牢固确立的"，后文用35%工作可永久远程+混合办公成为主导模式来佐证。</div>
+      </div>
+
+      <div class="question-block" id="t2-q-block-3">
+        <span class="q-num">3</span><span class="q-stem">It can be inferred from Paragraph 3 that remote work ______.</span>
+        <label><input type="radio" name="t2-q3" value="1"> A. has had mixed effects on different groups of workers</label>
+        <label><input type="radio" name="t2-q3" value="2"> B. has been universally beneficial for all employees</label>
+        <label><input type="radio" name="t2-q3" value="3"> C. has reduced job satisfaction among working mothers</label>
+        <label><input type="radio" name="t2-q3" value="4"> D. has completely eliminated work-life balance issues</label>
+        <div class="explanation" id="t2-exp-3"><span class="correct">✅ A</span> — 第三段指出on one hand照看孩子的人满意度提高，on the other工作与生活边界模糊导致持续的疲惫，效果是混合的。</div>
+      </div>
+
+      <div class="question-block" id="t2-q-block-4">
+        <span class="q-num">4</span><span class="q-stem">The "proximity bias" mentioned in Paragraph 4 refers to the tendency to ______.</span>
+        <label><input type="radio" name="t2-q4" value="1"> A. hire workers who live near the office</label>
+        <label><input type="radio" name="t2-q4" value="2"> B. assign more work to remote employees</label>
+        <label><input type="radio" name="t2-q4" value="3"> C. reward employees who work longer hours</label>
+        <label><input type="radio" name="t2-q4" value="4"> D. favor workers who are physically present in the office</label>
+        <div class="explanation" id="t2-exp-4"><span class="correct">✅ D</span> — 破折号后面直接解释："the tendency to favor workers who are physically present"。</div>
+      </div>
+
+      <div class="question-block" id="t2-q-block-5">
+        <span class="q-num">5</span><span class="q-stem">The author's attitude toward the future of remote work can best be described as ______.</span>
+        <label><input type="radio" name="t2-q5" value="1"> A. deeply pessimistic</label>
+        <label><input type="radio" name="t2-q5" value="2"> B. entirely neutral</label>
+        <label><input type="radio" name="t2-q5" value="3"> C. cautiously optimistic</label>
+        <label><input type="radio" name="t2-q5" value="4"> D. enthusiastically supportive</label>
+        <div class="explanation" id="t2-exp-5"><span class="correct">✅ C</span> — 末段说远程办公"are here to stay"（承认趋势），但"the precise contours...remain very much a work in progress"（仍有不确定），是一种审慎乐观的态度。</div>
+      </div>
+    </div>
+  </div>
+  </div><!-- /text2 -->
+
+  <!-- ================================================================
+       TEXT 3
+       ================================================================ -->
+  <div class="passage-tab" data-tab="text3">
+  <div class="grid-2" style="margin-bottom:24px">
+    <div>
+      <h4 style="margin-bottom:8px;color:var(--text-muted)">📄 阅读文章</h4>
+      <div class="passage-box">
+<p>In September 2020, China made a <span class="word-highlight" onclick="addToWordBook('landmark','里程碑式的 (adj.); 地标 (n.)')">landmark</span> pledge at the United Nations General Assembly: the world's largest emitter of greenhouse gases would reach peak carbon emissions before 2030 and achieve carbon neutrality by 2060. The announcement sent <span class="word-highlight" onclick="addToWordBook('ripple','涟漪；波及 (n./v.)')">ripples</span> through global energy markets and was widely hailed as a turning point in international climate diplomacy. But the gap between ambition and implementation, as subsequent developments have made clear, is <span class="word-highlight" onclick="addToWordBook('daunting','令人生畏的；艰巨的')">daunting</span>.</p>
+
+<p>The scale of the challenge can hardly be overstated. China's economy remains <span class="word-highlight" onclick="addToWordBook('disproportionately','不成比例地')">disproportionately</span> dependent on coal, which still accounts for roughly 56% of its total energy consumption. Transitioning away from coal is not merely a matter of building more wind turbines and solar panels—it requires rewiring the entire architecture of the country's energy system, from generation and transmission to storage and distribution. The International Energy Agency has estimated that achieving carbon neutrality by 2060 will require China to invest approximately $20 trillion in clean energy infrastructure over the next four decades.</p>
+
+<p>What makes the transition particularly complex is that it cuts across virtually every sector of the economy. The industrial sector—which includes steel, cement, and chemicals—accounts for more than 60% of China's total energy demand. Decarbonizing these industries requires not just fuel switching but fundamental changes in production processes, many of which have no commercially viable low-carbon alternatives at present. Meanwhile, the transportation sector, which has seen explosive growth in vehicle ownership, must undergo a similarly radical transformation.</p>
+
+<p>Yet there are reasons for measured optimism. China has already established itself as the world's <span class="word-highlight" onclick="addToWordBook('undisputed','无可争议的')">undisputed</span> leader in renewable energy manufacturing, producing more than 70% of the world's solar panels and dominating global supply chains for batteries and electric vehicles. The cost of solar power has fallen by more than 80% over the past decade, and electric vehicles are approaching price parity with conventional cars. These technological and economic trends, if they continue, could make the transition not only environmentally necessary but economically attractive.</p>
+
+<p>The path to carbon neutrality, in short, is neither a <span class="word-highlight" onclick="addToWordBook('utopian','乌托邦式的；空想的')">utopian</span> fantasy nor an impossible burden. It is a formidable engineering and economic challenge that will test the limits of technological innovation and policy coordination. Whether China can meet its 2060 target will depend less on the availability of low-carbon technologies—which are advancing rapidly—than on the political will to deploy them at a scale and speed that has no historical precedent.</p>
+      </div>
+    </div>
+    <div>
+      <h4 style="margin-bottom:8px;color:var(--text-muted)">❓ 阅读理解（5题，每题2分）</h4>
+
+      <div class="question-block" id="t3-q-block-1">
+        <span class="q-num">1</span><span class="q-stem">What is the main message conveyed in Paragraph 1?</span>
+        <label><input type="radio" name="t3-q1" value="1"> A. China's carbon neutrality pledge was immediately implemented</label>
+        <label><input type="radio" name="t3-q1" value="2"> B. There is a significant gap between China's climate ambition and actual implementation</label>
+        <label><input type="radio" name="t3-q1" value="3"> C. The international community has rejected China's climate proposals</label>
+        <label><input type="radio" name="t3-q1" value="4"> D. China has already achieved its peak carbon emissions target</label>
+        <div class="explanation" id="t3-exp-1"><span class="correct">✅ B</span> — 第一段末句指出"the gap between ambition and implementation...is daunting"，即在雄心和落实之间存在巨大差距。</div>
+      </div>
+
+      <div class="question-block" id="t3-q-block-2">
+        <span class="q-num">2</span><span class="q-stem">The word "daunting" (Paragraph 1) most probably means ______.</span>
+        <label><input type="radio" name="t3-q2" value="1"> A. formidable</label>
+        <label><input type="radio" name="t3-q2" value="2"> B. negligible</label>
+        <label><input type="radio" name="t3-q2" value="3"> C. predictable</label>
+        <label><input type="radio" name="t3-q2" value="4"> D. straightforward</label>
+        <div class="explanation" id="t3-exp-2"><span class="correct">✅ A</span> — "daunting"意为"令人生畏的、艰巨的"，与"formidable"（难以克服的）意思最接近。下文用煤依赖程度、转型成本等说明任务的艰巨。</div>
+      </div>
+
+      <div class="question-block" id="t3-q-block-3">
+        <span class="q-num">3</span><span class="q-stem">According to Paragraph 3, the energy transition in China is particularly challenging because ______.</span>
+        <label><input type="radio" name="t3-q3" value="1"> A. China lacks sufficient renewable energy resources</label>
+        <label><input type="radio" name="t3-q3" value="2"> B. the transportation sector has resisted all changes</label>
+        <label><input type="radio" name="t3-q3" value="3"> C. it requires fundamental changes across multiple industrial sectors</label>
+        <label><input type="radio" name="t3-q3" value="4"> D. international pressure has forced China to act prematurely</label>
+        <div class="explanation" id="t3-exp-3"><span class="correct">✅ C</span> — 第三段指出转型"cuts across virtually every sector"，工业部门需要"fundamental changes in production processes"。</div>
+      </div>
+
+      <div class="question-block" id="t3-q-block-4">
+        <span class="q-num">4</span><span class="q-stem">It can be inferred from Paragraph 4 that ______.</span>
+        <label><input type="radio" name="t3-q4" value="1"> A. China is falling behind in renewable energy manufacturing</label>
+        <label><input type="radio" name="t3-q4" value="2"> B. solar power is still more expensive than coal in China</label>
+        <label><input type="radio" name="t3-q4" value="3"> C. electric vehicles remain prohibitively expensive for most consumers</label>
+        <label><input type="radio" name="t3-q4" value="4"> D. technological advances are making the energy transition increasingly feasible</label>
+        <div class="explanation" id="t3-exp-4"><span class="correct">✅ D</span> — 第四段提供"measured optimism"的理由：太阳能成本下降80%+，电动车接近与燃油车平价，技术进步使转型在经济上越来越可行。</div>
+      </div>
+
+      <div class="question-block" id="t3-q-block-5">
+        <span class="q-num">5</span><span class="q-stem">Which of the following would be the best title for this passage?</span>
+        <label><input type="radio" name="t3-q5" value="1"> A. China's Coal Dependency: A Permanent Reality</label>
+        <label><input type="radio" name="t3-q5" value="2"> B. The Road to Carbon Neutrality: Ambition Meets Reality</label>
+        <label><input type="radio" name="t3-q5" value="3"> C. Why China Will Miss Its 2060 Climate Target</label>
+        <label><input type="radio" name="t3-q5" value="4"> D. Renewable Energy: A Failed Experiment in China</label>
+        <div class="explanation" id="t3-exp-5"><span class="correct">✅ B</span> — 全文围绕"雄心与现实之间的差距"展开，既谈挑战也谈希望，"Ambition Meets Reality"最准确地概括了这一主题。</div>
+      </div>
+    </div>
+  </div>
+  </div><!-- /text3 -->
+
+  <!-- ================================================================
+       新题型：信息匹配
+       ================================================================ -->
+  <div class="passage-tab" data-tab="text4">
+  <div class="card" style="margin-bottom:16px;background:#fffbeb;border:1px solid #fde68a">
+    <h4 style="color:#92400e">📋 题型说明：信息匹配（小标题对应）</h4>
+    <p style="font-size:.88rem;color:#78716c">阅读下面5个段落，从7个备选标题中为每个段落选出最合适的小标题。有两个标题是多余的。</p>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px">
+    <div>
+      <h4 style="margin-bottom:8px;color:var(--text-muted)">📄 阅读段落</h4>
+      <div class="passage-box">
+<p><strong>[A]</strong> The concept of a four-day working week has moved from the fringes of labor activism to the mainstream of policy debate with remarkable speed. Pilot programs in Iceland, Spain, and the United Kingdom have yielded promising results: participating companies reported maintained or even improved productivity levels, while employees experienced significant reductions in burnout and stress. The largest trial to date, involving 61 British companies and nearly 3,000 workers, found that 92% of participating organizations planned to continue with the shortened week.</p>
+
+<p><strong>[B]</strong> For all the enthusiasm, however, the four-day week faces formidable obstacles to widespread adoption. Industries that require continuous operations—healthcare, manufacturing, retail—cannot easily compress five days of work into four without either reducing service levels or increasing costs. Even in knowledge-based sectors, the transition requires careful redesign of meetings, communication protocols, and project timelines—a degree of organizational change that many managers are reluctant to undertake.</p>
+
+<p><strong>[C]</strong> The economic case for the four-day week rests on a simple premise: that shorter hours force organizations to eliminate low-value activities and focus on what truly matters. Proponents argue that much of the modern workday is consumed by unnecessary meetings, email chains that go nowhere, and what one researcher termed "performative busyness"—the pressure to appear productive rather than to actually produce. By imposing a tighter time constraint, the four-day week acts as a forcing mechanism for efficiency.</p>
+
+<p><strong>[D]</strong> Perhaps the most compelling argument for the shortened week concerns its potential to address deep-seated inequalities in the labor market. Women, who continue to shoulder a disproportionate share of unpaid domestic work, stand to benefit significantly from a schedule that better accommodates family responsibilities. Similarly, older workers who wish to phase into retirement rather than exit the workforce abruptly could use the extra day to manage health needs or caregiving duties while remaining economically active.</p>
+
+<p><strong>[E]</strong> The relationship between working hours and environmental sustainability is less intuitive but increasingly well-documented. Studies have found that reductions in working time are associated with lower carbon emissions, partly because shorter work weeks tend to reduce commuting and partly because they are correlated with less energy-intensive consumption patterns. While the effect is modest, it adds an environmental dimension to an already multi-faceted policy debate.</p>
+      </div>
+    </div>
+    <div>
+      <h4 style="margin-bottom:8px;color:var(--text-muted)">🏷️ 备选标题（7选5，多余2个）</h4>
+
+      <div style="background:#f8fafc;border-radius:var(--radius-sm);padding:16px;margin-bottom:16px">
+        <p style="margin-bottom:6px"><strong>1.</strong> The efficiency argument: doing more by working less</p>
+        <p style="margin-bottom:6px"><strong>2.</strong> Environmental benefits of reduced working hours</p>
+        <p style="margin-bottom:6px"><strong>3.</strong> From idea to experiment: the rise of the four-day week</p>
+        <p style="margin-bottom:6px"><strong>4.</strong> Why the five-day week is still superior</p>
+        <p style="margin-bottom:6px"><strong>5.</strong> Barriers to broader implementation</p>
+        <p style="margin-bottom:6px"><strong>6.</strong> The history of the eight-hour workday movement</p>
+        <p style="margin-bottom:6px"><strong>7.</strong> Addressing inequality through scheduling reform</p>
+      </div>
+
+      <h4 style="margin-bottom:8px;color:var(--text-muted)">❓ 为每个段落选择标题</h4>
+
+      <div class="question-block" id="nt-q-block-1">
+        <span class="q-num">1</span><span class="q-stem">Paragraph [A] → 标题 ______</span>
+        <label><input type="radio" name="nt-q1" value="1"> 1. The efficiency argument</label>
+        <label><input type="radio" name="nt-q1" value="2"> 2. Environmental benefits</label>
+        <label><input type="radio" name="nt-q1" value="3"> 3. From idea to experiment</label>
+        <label><input type="radio" name="nt-q1" value="4"> 4. Why the five-day week is still superior</label>
+        <label><input type="radio" name="nt-q1" value="5"> 5. Barriers to broader implementation</label>
+        <label><input type="radio" name="nt-q1" value="6"> 6. The history of the eight-hour workday</label>
+        <label><input type="radio" name="nt-q1" value="7"> 7. Addressing inequality through scheduling</label>
+        <div class="explanation" id="nt-exp-1"><span class="correct">✅ 3</span> — [A]段讲述四天工作制从边缘到主流的转变，介绍各国试点项目的成果，对应"从理念到实验的兴起"。</div>
+      </div>
+
+      <div class="question-block" id="nt-q-block-2">
+        <span class="q-num">2</span><span class="q-stem">Paragraph [B] → 标题 ______</span>
+        <label><input type="radio" name="nt-q2" value="1"> 1. The efficiency argument</label>
+        <label><input type="radio" name="nt-q2" value="2"> 2. Environmental benefits</label>
+        <label><input type="radio" name="nt-q2" value="3"> 3. From idea to experiment</label>
+        <label><input type="radio" name="nt-q2" value="4"> 4. Why the five-day week is still superior</label>
+        <label><input type="radio" name="nt-q2" value="5"> 5. Barriers to broader implementation</label>
+        <label><input type="radio" name="nt-q2" value="6"> 6. The history of the eight-hour workday</label>
+        <label><input type="radio" name="nt-q2" value="7"> 7. Addressing inequality through scheduling</label>
+        <div class="explanation" id="nt-exp-2"><span class="correct">✅ 5</span> — [B]段以"however"转折，指出四天工作制面临的障碍：连续运营行业难以压缩、管理者不愿推动组织变革。</div>
+      </div>
+
+      <div class="question-block" id="nt-q-block-3">
+        <span class="q-num">3</span><span class="q-stem">Paragraph [C] → 标题 ______</span>
+        <label><input type="radio" name="nt-q3" value="1"> 1. The efficiency argument</label>
+        <label><input type="radio" name="nt-q3" value="2"> 2. Environmental benefits</label>
+        <label><input type="radio" name="nt-q3" value="3"> 3. From idea to experiment</label>
+        <label><input type="radio" name="nt-q3" value="4"> 4. Why the five-day week is still superior</label>
+        <label><input type="radio" name="nt-q3" value="5"> 5. Barriers to broader implementation</label>
+        <label><input type="radio" name="nt-q3" value="6"> 6. The history of the eight-hour workday</label>
+        <label><input type="radio" name="nt-q3" value="7"> 7. Addressing inequality through scheduling</label>
+        <div class="explanation" id="nt-exp-3"><span class="correct">✅ 1</span> — [C]段论述四天工作制的经济学理由：更短的工作时间迫使组织剔除低价值活动，提高效率。</div>
+      </div>
+
+      <div class="question-block" id="nt-q-block-4">
+        <span class="q-num">4</span><span class="q-stem">Paragraph [D] → 标题 ______</span>
+        <label><input type="radio" name="nt-q4" value="1"> 1. The efficiency argument</label>
+        <label><input type="radio" name="nt-q4" value="2"> 2. Environmental benefits</label>
+        <label><input type="radio" name="nt-q4" value="3"> 3. From idea to experiment</label>
+        <label><input type="radio" name="nt-q4" value="4"> 4. Why the five-day week is still superior</label>
+        <label><input type="radio" name="nt-q4" value="5"> 5. Barriers to broader implementation</label>
+        <label><input type="radio" name="nt-q4" value="6"> 6. The history of the eight-hour workday</label>
+        <label><input type="radio" name="nt-q4" value="7"> 7. Addressing inequality through scheduling</label>
+        <div class="explanation" id="nt-exp-4"><span class="correct">✅ 7</span> — [D]段讨论四天工作制如何惠及承担更多家务的女性以及希望逐步退休的老年工人，核心是解决劳动力市场的不平等。</div>
+      </div>
+
+      <div class="question-block" id="nt-q-block-5">
+        <span class="q-num">5</span><span class="q-stem">Paragraph [E] → 标题 ______</span>
+        <label><input type="radio" name="nt-q5" value="1"> 1. The efficiency argument</label>
+        <label><input type="radio" name="nt-q5" value="2"> 2. Environmental benefits</label>
+        <label><input type="radio" name="nt-q5" value="3"> 3. From idea to experiment</label>
+        <label><input type="radio" name="nt-q5" value="4"> 4. Why the five-day week is still superior</label>
+        <label><input type="radio" name="nt-q5" value="5"> 5. Barriers to broader implementation</label>
+        <label><input type="radio" name="nt-q5" value="6"> 6. The history of the eight-hour workday</label>
+        <label><input type="radio" name="nt-q5" value="7"> 7. Addressing inequality through scheduling</label>
+        <div class="explanation" id="nt-exp-5"><span class="correct">✅ 2</span> — [E]段论述工作时间减少与更低碳排放之间的关系，属于环境维度的讨论。标题4和6为多余选项。</div>
+      </div>
+    </div>
+  </div>
+  </div><!-- /text4 -->
+
+  <!-- 生词本 -->
+  <h2 class="section-title">📝 我的生词本</h2>
+  <div class="card" style="margin-bottom:32px">
+    <div id="word-book-list" style="display:flex;flex-wrap:wrap;gap:6px;min-height:40px"></div>
+    <button class="btn btn-sm btn-outline" style="margin-top:12px" onclick="if(confirm('确定清空所有生词？')){wordBook=[];localStorage.removeItem('en2_wordbook');renderWordBook();toast('已清空')}">🗑️ 清空生词本</button>
+  </div>
+
+  <!-- 阅读技巧 -->
+  <h2 class="section-title">💡 阅读理解高分技巧</h2>
+  <div class="card">
+    <ol style="font-size:.9rem;line-height:2.2;padding-left:24px">
+      <li><strong>先题后文</strong>：先读题目，圈画关键词（人名、数字、专有名词），再回原文定位</li>
+      <li><strong>题文同序</strong>：考研阅读题目顺序与文章行文顺序基本一致</li>
+      <li><strong>同义替换是答案</strong>：正确选项通常是对原文的同义改写，而非照搬原句</li>
+      <li><strong>绝对化表达通常错</strong>：含only / all / never / must的选项需要高度警惕</li>
+      <li><strong>首尾段+转折词</strong>：主旨题重点看首段、尾段以及but / however / yet后的内容</li>
+      <li><strong>例证题看上下文</strong>：例子本身不重要，重要的是例子前后的观点句</li>
+      <li><strong>新题型技巧</strong>：先读标题再读段落，重点关注每段的首句和末句，匹配关键词+概括大意</li>
+    </ol>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <p>📘 考研英语二阅读写作备考站 · 共4套模拟题（3篇阅读+1篇新题型）· 风格参考近年真题</p>
+</footer>
+
+<script src="assets/app.js"></script>
+<script>
+/* Tab切换 + 答案键联动 */
+document.addEventListener('DOMContentLoaded', () => {
+  const ANSWER_KEYS = {
+    text1: [2,3,1,3,4],
+    text2: [2,3,1,4,3],
+    text3: [2,1,3,4,2],
+    text4: [3,5,1,7,2],
+  };
+  const PREFIXES = {
+    text1: 't1',
+    text2: 't2',
+    text3: 't3',
+    text4: 'nt',
+  };
+
+  let currentTab = 'text1';
+
+  // 篇章 Tab 切换
+  document.querySelectorAll('.reading-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      // Update buttons
+      document.querySelectorAll('.reading-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      // Update panels
+      document.querySelectorAll('.passage-tab').forEach(p => p.classList.remove('active'));
+      document.querySelector(`.passage-tab[data-tab="${tab}"]`).classList.add('active');
+      // Update answer key
+      currentTab = tab;
+      const checkBtn = document.getElementById('check-answers');
+      checkBtn.dataset.key = JSON.stringify(ANSWER_KEYS[tab]);
+      // Update label
+      const names = {text1:'Text 1 · AI与劳动力', text2:'Text 2 · 远程办公', text3:'Text 3 · 碳中和', text4:'新题型 · 信息匹配'};
+      document.getElementById('passage-label').textContent = '当前：' + names[tab];
+    });
+  });
+
+  // 答案检查（覆盖原有逻辑，支持多套题）
+  document.getElementById('check-answers').addEventListener('click', () => {
+    const key = ANSWER_KEYS[currentTab];
+    const prefix = PREFIXES[currentTab];
+    let score = 0;
+    const total = key.length;
+
+    // 先清除之前的标记
+    document.querySelectorAll('.passage-tab.active .question-block').forEach(b => b.style.borderColor = '');
+    document.querySelectorAll('.passage-tab.active label').forEach(l => l.style.background = '');
+    document.querySelectorAll('.passage-tab.active .explanation').forEach(e => e.classList.remove('show'));
+
+    key.forEach((correct, i) => {
+      const qNum = i + 1;
+      const selected = document.querySelector(`input[name="${prefix}-q${qNum}"]:checked`);
+      const block = document.getElementById(`${prefix}-q-block-${qNum}`);
+      const exp = document.getElementById(`${prefix}-exp-${qNum}`);
+
+      if (selected && parseInt(selected.value) === correct) {
+        score++;
+        if (block) block.style.borderColor = '#10b981';
+        if (selected.parentElement) selected.parentElement.style.background = '#d1fae5';
+      } else if (selected) {
+        if (block) block.style.borderColor = '#ef4444';
+        if (selected.parentElement) selected.parentElement.style.background = '#fee2e2';
+        // 高亮正确答案
+        const labels = block ? block.querySelectorAll('label') : [];
+        labels.forEach(l => {
+          const radio = l.querySelector('input[type="radio"]');
+          if (radio && parseInt(radio.value) === correct) l.style.background = '#d1fae5';
+        });
+      }
+      if (exp) exp.classList.add('show');
+    });
+
+    const pct = Math.round((score / total) * 100);
+    const emoji = pct >= 80 ? '🎉 很棒！' : pct >= 60 ? '💪 继续加油' : '📚 多加练习';
+    const msg = `${names[currentTab]}: ${score}/${total} (${pct}%) ${emoji}`;
+    toast(msg);
+  });
+
+  function toast(m) {
+    const el = document.createElement('div');
+    el.className = 'toast show';
+    el.textContent = m;
+    document.body.appendChild(el);
+    setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 2500);
+  }
+});
+</script>
+</body>
+</html>
